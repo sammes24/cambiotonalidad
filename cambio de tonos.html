@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grilla de modulaciones mayores</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 30px;
+      color: #0f172a;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #475569;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #94a3b8;
+      font-size: 16px;
+    }
+
+    .result {
+      margin-top: 25px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 25px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .example {
+      margin-top: 20px;
+      background: #0f172a;
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .muy-bueno {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .posible {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .debil {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .no {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 700px) {
+      .grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Grilla de modulaciones mayores</h1>
+    <p>
+      Elegí la tonalidad en la que estás y la tonalidad a la que querés ir.
+      Abajo vas a ver los acordes comunes, si conviene usar pivote, el V7 de llegada y un ejemplo práctico.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <label for="desde">Estoy en esta tonalidad</label>
+        <select id="desde"></select>
+      </div>
+
+      <div class="card">
+        <label for="hacia">Quiero ir a esta tonalidad</label>
+        <select id="hacia"></select>
+      </div>
+    </div>
+
+    <div class="result" id="resultado"></div>
+  </div>
+
+  <script>
+    const tonalidades = ["C", "D", "E", "F", "G", "A", "B"];
+
+    const data = {
+      C: {
+        D: { comunes: "Em, G", pivote: "Posible", v7: "A7", ejemplo: "C–Em–A7–D" },
+        E: { comunes: "—", pivote: "No", v7: "B7", ejemplo: "C–B7–E" },
+        F: { comunes: "C, F, Am, Dm", pivote: "Muy bueno", v7: "C7", ejemplo: "C–Am–C7–F" },
+        G: { comunes: "C, G, Am, Em", pivote: "Muy bueno", v7: "D7", ejemplo: "C–Am–D7–G" },
+        A: { comunes: "—", pivote: "No", v7: "E7", ejemplo: "C–E7–A" },
+        B: { comunes: "—", pivote: "No", v7: "F#7", ejemplo: "C–F#7–B" }
+      },
+      D: {
+        C: { comunes: "Em, G", pivote: "Posible", v7: "G7", ejemplo: "D–Em–G7–C" },
+        E: { comunes: "F#m, A", pivote: "Posible", v7: "B7", ejemplo: "D–F#m–B7–E" },
+        F: { comunes: "—", pivote: "No", v7: "C7", ejemplo: "D–C7–F" },
+        G: { comunes: "D, G, Em, Bm", pivote: "Muy bueno", v7: "D7", ejemplo: "D–Bm–D7–G" },
+        A: { comunes: "D, A, Bm, F#m", pivote: "Muy bueno", v7: "E7", ejemplo: "D–Bm–E7–A" },
+        B: { comunes: "Bm, F#m", pivote: "Posible", v7: "F#7", ejemplo: "D–F#m–F#7–B" }
+      },
+      E: {
+        C: { comunes: "—", pivote: "No", v7: "G7", ejemplo: "E–G7–C" },
+        D: { comunes: "F#m, A", pivote: "Posible", v7: "A7", ejemplo: "E–F#m–A7–D" },
+        F: { comunes: "A", pivote: "Posible débil", v7: "C7", ejemplo: "E–A–C7–F" },
+        G: { comunes: "—", pivote: "No", v7: "D7", ejemplo: "E–D7–G" },
+        A: { comunes: "E, A, F#m, C#m", pivote: "Muy bueno", v7: "E7", ejemplo: "E–C#m–E7–A" },
+        B: { comunes: "E, B, F#m, G#m", pivote: "Muy bueno", v7: "F#7", ejemplo: "E–G#m–F#7–B" }
+      },
+      F: {
+        C: { comunes: "C, F, Am, Dm", pivote: "Muy bueno", v7: "G7", ejemplo: "F–Dm–G7–C" },
+        D: { comunes: "—", pivote: "No", v7: "A7", ejemplo: "F–A7–D" },
+        E: { comunes: "A", pivote: "Posible débil", v7: "B7", ejemplo: "F–A–B7–E" },
+        G: { comunes: "C, Am", pivote: "Posible", v7: "D7", ejemplo: "F–Am–D7–G" },
+        A: { comunes: "—", pivote: "No", v7: "E7", ejemplo: "F–E7–A" },
+        B: { comunes: "—", pivote: "No", v7: "F#7", ejemplo: "F–F#7–B" }
+      },
+      G: {
+        C: { comunes: "C, G, Am, Em", pivote: "Muy bueno", v7: "G7", ejemplo: "G–Em–G7–C" },
+        D: { comunes: "D, G, Em, Bm", pivote: "Muy bueno", v7: "A7", ejemplo: "G–Bm–A7–D" },
+        E: { comunes: "—", pivote: "No", v7: "B7", ejemplo: "G–B7–E" },
+        F: { comunes: "C, Am", pivote: "Posible", v7: "C7", ejemplo: "G–Am–C7–F" },
+        A: { comunes: "D, Bm", pivote: "Posible", v7: "E7", ejemplo: "G–Bm–E7–A" },
+        B: { comunes: "Em", pivote: "Posible débil", v7: "F#7", ejemplo: "G–Em–F#7–B" }
+      },
+      A: {
+        C: { comunes: "—", pivote: "No", v7: "G7", ejemplo: "A–G7–C" },
+        D: { comunes: "D, A, Bm, F#m", pivote: "Muy bueno", v7: "A7", ejemplo: "A–F#m–A7–D" },
+        E: { comunes: "E, A, F#m, C#m", pivote: "Muy bueno", v7: "B7", ejemplo: "A–C#m–B7–E" },
+        F: { comunes: "—", pivote: "No", v7: "C7", ejemplo: "A–C7–F" },
+        G: { comunes: "D, Bm", pivote: "Posible", v7: "D7", ejemplo: "A–Bm–D7–G" },
+        B: { comunes: "E, C#m, F#m", pivote: "Posible", v7: "F#7", ejemplo: "A–C#m–F#7–B" }
+      },
+      B: {
+        C: { comunes: "—", pivote: "No", v7: "G7", ejemplo: "B–G7–C" },
+        D: { comunes: "F#m", pivote: "Posible débil", v7: "A7", ejemplo: "B–F#m–A7–D" },
+        E: { comunes: "E, B, F#m, G#m", pivote: "Muy bueno", v7: "B7", ejemplo: "B–G#m–B7–E" },
+        F: { comunes: "—", pivote: "No", v7: "C7", ejemplo: "B–C7–F" },
+        G: { comunes: "—", pivote: "No", v7: "D7", ejemplo: "B–D7–G" },
+        A: { comunes: "C#m, E", pivote: "Posible", v7: "E7", ejemplo: "B–C#m–E7–A" }
+      }
+    };
+
+    const desdeSelect = document.getElementById("desde");
+    const haciaSelect = document.getElementById("hacia");
+    const resultado = document.getElementById("resultado");
+
+    function cargarTonalidades() {
+      tonalidades.forEach(t => {
+        const optionDesde = document.createElement("option");
+        optionDesde.value = t;
+        optionDesde.textContent = t + " mayor";
+        desdeSelect.appendChild(optionDesde);
+      });
+
+      desdeSelect.value = "C";
+      actualizarDestinos();
+    }
+
+    function actualizarDestinos() {
+      const desde = desdeSelect.value;
+      haciaSelect.innerHTML = "";
+
+      tonalidades
+        .filter(t => t !== desde)
+        .forEach(t => {
+          const option = document.createElement("option");
+          option.value = t;
+          option.textContent = t + " mayor";
+          haciaSelect.appendChild(option);
+        });
+
+      if ([...haciaSelect.options].some(o => o.value === "G")) {
+        haciaSelect.value = "G";
+      }
+
+      mostrarResultado();
+    }
+
+    function clasePivote(pivote) {
+      if (pivote.includes("Muy bueno")) return "badge muy-bueno";
+      if (pivote.includes("débil")) return "badge debil";
+      if (pivote.includes("Posible")) return "badge posible";
+      return "badge no";
+    }
+
+    function mostrarResultado() {
+      const desde = desdeSelect.value;
+      const hacia = haciaSelect.value;
+      const item = data[desde][hacia];
+
+      resultado.innerHTML = `
+        <h2>${desde} mayor → ${hacia} mayor</h2>
+        <div class="${clasePivote(item.pivote)}">Pivote: ${item.pivote}</div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <strong>Acordes comunes</strong>
+            <p>${item.comunes}</p>
+          </div>
+          <div class="info-box">
+            <strong>Dominante de llegada</strong>
+            <p>${item.v7}</p>
+          </div>
+          <div class="info-box">
+            <strong>Idea práctica</strong>
+            <p>${item.pivote === "No"
+              ? "Conviene apoyar la modulación con V7"
+              : "Podés usar pivote y reforzar con V7"}</p>
+          </div>
+        </div>
+
+        <div class="example">
+          <strong>Ejemplo de acordes</strong>
+          <h3>${item.ejemplo}</h3>
+        </div>
+      `;
+    }
+
+    desdeSelect.addEventListener("change", actualizarDestinos);
+    haciaSelect.addEventListener("change", mostrarResultado);
+
+    cargarTonalidades();
+  </script>
+</body>
+</html>
